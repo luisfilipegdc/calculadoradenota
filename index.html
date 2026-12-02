@@ -1,0 +1,220 @@
+<meta charset="utf-8">
+<title>Calculadora de Bonificação</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ferramenta em coluna única — barra da avaliação, depois Provas | Faixas lado a lado, depois a tabela de resultados. */
+:root {
+  --bg: #f5f7f6;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --fg: #17211d;
+  --muted: #5d6b65;
+  --line: #d9e0dc;
+  --accent: #1f6b52;
+  --accent-soft: #dcefe6;
+  --accent-fg: #ffffff;
+  --warn: #9a5b00;
+  --warn-soft: #fbefd9;
+  --danger: #b42318;
+  --b10: #1f6b52; --b08: #2f8a63; --b07: #6aa84f; --b05: #c98a1b; --b03: #c4622d; --b00: #8a8f8c; --bnone: #a7aead;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111715; --surface: #18201d; --surface-2: #1f2925; --fg: #e5ece8; --muted: #9aaba3; --line: #2d3a35;
+    --accent: #5cc195; --accent-soft: #1d3a2e; --accent-fg: #0d1a14; --warn: #f0b45a; --warn-soft: #3a2c14; --danger: #f97066;
+    --b10: #5cc195; --b08: #4fa982; --b07: #8cc46f; --b05: #e2a63c; --b03: #e07d4a; --b00: #7d8783; --bnone: #56625d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #18201d; --surface-2: #1f2925; --fg: #e5ece8; --muted: #9aaba3; --line: #2d3a35;
+  --accent: #5cc195; --accent-soft: #1d3a2e; --accent-fg: #0d1a14; --warn: #f0b45a; --warn-soft: #3a2c14; --danger: #f97066;
+  --b10: #5cc195; --b08: #4fa982; --b07: #8cc46f; --b05: #e2a63c; --b03: #e07d4a; --b00: #7d8783; --bnone: #56625d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.05rem; }
+.eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 0.82rem; }
+.num { font-variant-numeric: tabular-nums; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; font-weight: 500; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 5px 8px; }
+button.ghost:hover { color: var(--fg); border-color: var(--line); }
+button.danger { color: var(--danger); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select, input[type="text"], input[type="number"], input[type="search"] { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+/* topo */
+.top { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; }
+.top .brand { display: grid; gap: 2px; }
+.aval-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.aval-bar select { min-width: 220px; max-width: 100%; }
+.privacy { font-size: 0.8rem; color: var(--muted); }
+
+.wrap > *, .grid2 > * { min-width: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 880px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* provas */
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .slots { grid-template-columns: 1fr; } }
+.slot { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 8px; align-content: start; background: var(--surface-2); min-width: 0; }
+.slot.filled { border-style: solid; background: var(--surface); }
+.slot.drag { border-color: var(--accent); background: var(--accent-soft); }
+.slot .fname { font-weight: 600; overflow-wrap: anywhere; }
+.slot .meta { font-size: 0.8rem; color: var(--muted); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
+.chip.ok { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+.chip.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); font-weight: 600; }
+.mapping { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: 0.82rem; }
+.mapping select { width: 100%; }
+details summary { cursor: pointer; color: var(--accent); font-size: 0.82rem; font-weight: 500; }
+.filebtn { position: relative; overflow: hidden; display: inline-flex; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* faixas */
+table.faixas { width: 100%; border-collapse: collapse; }
+table.faixas th, table.faixas td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+table.faixas th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+table.faixas input { width: 66px; text-align: right; }
+table.faixas td:nth-child(2) { white-space: nowrap; }
+.faixas-wrap { overflow-x: auto; }
+#busca { flex: 1 1 180px; }
+@media (max-width: 560px) { .aval-bar select { min-width: 0; flex: 1 1 100%; } table.faixas td:first-child { min-width: 120px; } }
+.notice { background: var(--warn-soft); color: var(--warn); padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; }
+.inline-confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--warn-soft); color: var(--warn); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; }
+
+/* resumo */
+.dist { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.dist .cell { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; background: var(--surface); }
+.dist .cell b { font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.dist .cell span { font-size: 0.75rem; color: var(--muted); }
+.dist .cell i { display: block; height: 4px; border-radius: 2px; }
+
+/* resultados */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table.res { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+table.res th, table.res td { padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; }
+table.res thead th { position: sticky; top: 0; background: var(--surface-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; z-index: 1; }
+table.res thead tr.grp th { text-align: center; color: var(--fg); }
+table.res td.pct, table.res td.b, table.res th.c { text-align: right; font-variant-numeric: tabular-nums; }
+table.res td.mat { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+table.res tbody tr { cursor: pointer; }
+table.res tbody tr:hover td { background: var(--surface-2); }
+table.res td.sep, table.res th.sep { border-left: 1px solid var(--line); }
+.pill { display: inline-block; min-width: 46px; text-align: center; padding: 2px 8px; border-radius: 99px; font-weight: 600; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: #fff; }
+.pill.none { background: transparent; color: var(--muted); font-weight: 500; border: 1px dashed var(--line); }
+.pill.zero { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.src { font-size: 0.68rem; color: var(--muted); margin-left: 4px; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+
+/* detalhe */
+.detail { display: grid; gap: 12px; }
+.detail-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+table.conf { border-collapse: collapse; width: 100%; max-width: 640px; }
+table.conf th, table.conf td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+table.conf th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+table.conf td.r, table.conf th.r { text-align: right; font-variant-numeric: tabular-nums; }
+table.conf tr.geral td { font-weight: 700; border-top: 2px solid var(--fg); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 8px; font-size: 0.86rem; z-index: 20; max-width: calc(100% - 32px); }
+.example-tag { font-size: 0.72rem; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 2px 8px; border-radius: 99px; }
+@media (prefers-reduced-motion: no-preference) { .slot, button { transition: border-color .15s, background-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Bonificação por faixa de acertos</span>
+      <h1>Calculadora de Bonificação</h1>
+      <span class="privacy">Os arquivos são lidos só neste navegador. Nenhuma nota é enviada para fora.</span>
+    </div>
+    <div class="aval-bar">
+      <label for="avalSel" class="small muted">Avaliação</label>
+      <select id="avalSel"></select>
+      <button id="btnNova">Nova avaliação</button>
+      <button id="btnRenomear" class="ghost">Renomear</button>
+      <button id="btnExcluir" class="ghost danger">Excluir</button>
+    </div>
+  </header>
+  <div id="confirmBox" hidden></div>
+
+  <div class="grid2">
+    <section class="panel" aria-labelledby="hProvas">
+      <div class="row">
+        <h2 id="hProvas">1. Provas</h2>
+        <span class="spacer"></span>
+        <span class="small muted">Estuda, Evolucional ou qualquer planilha com matrícula</span>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="row small">
+        <label for="modoSel" class="muted">Com duas provas, vale</label>
+        <select id="modoSel">
+          <option value="area">o maior percentual de cada área</option>
+          <option value="geral">a prova inteira com maior Geral</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="hFaixas">
+      <div class="row">
+        <h2 id="hFaixas">2. Faixas desta avaliação</h2>
+        <span class="spacer"></span>
+        <button id="btnPadrao" class="ghost">Restaurar padrão</button>
+      </div>
+      <div class="faixas-wrap"><table class="faixas">
+        <thead><tr><th>Percentual de acertos</th><th>A partir de</th><th>Bônus</th><th></th></tr></thead>
+        <tbody id="faixasBody"></tbody>
+      </table></div>
+      <div class="row">
+        <button id="btnAddFaixa" class="ghost">+ Adicionar faixa</button>
+        <span class="spacer"></span>
+        <button id="btnSalvarRegra" class="primary" disabled>Salvar faixas</button>
+      </div>
+      <div id="regraAviso"></div>
+      <details id="histDet">
+        <summary>Histórico das regras</summary>
+        <div id="hist" class="small muted" style="display:grid;gap:4px;margin-top:8px"></div>
+      </details>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="hRes">
+    <div class="row">
+      <h2 id="hRes">3. Resultado por estudante</h2>
+      <span id="exemploTag" class="example-tag" hidden>Dados de exemplo</span>
+      <span class="spacer"></span>
+      <input type="search" id="busca" placeholder="Buscar nome ou matrícula">
+      <select id="turmaSel"><option value="">Todas as turmas</option></select>
+      <button id="btnExport" class="primary">Baixar planilha (.xlsx)</button>
+    </div>
+    <div class="dist" id="dist"></div>
+    <div id="detalhe" class="panel" hidden></div>
+    <div class="tablewrap"><table class="res" id="tabela"></table></div>
+    <div class="small muted" id="rodape"></div>
+  </section>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="bonificacao.js"></script>
+<script src="app.js"></script>

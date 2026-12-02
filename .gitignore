@@ -1,0 +1,4 @@
+# planilhas com dados de estudantes não vão para o repositório
+*.xls
+*.xlsx
+*.csv
