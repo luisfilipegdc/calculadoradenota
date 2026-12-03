@@ -77,7 +77,7 @@
   function formatarBonus(b) {
     if (b === null || b === undefined) return 'Sem resultado';
     if (b === 0) return '0 ponto';
-    return '+' + formatarNumero(b, 1);
+    return formatarNumero(b, 1);
   }
 
   function formatarPct(p) {

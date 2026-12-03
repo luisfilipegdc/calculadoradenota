@@ -13,8 +13,8 @@ test('faixas da tabela, incluindo os limites', () => {
 });
 
 test('formatação', () => {
-  assert.strictEqual(B.formatarBonus(1), '+1,0');
-  assert.strictEqual(B.formatarBonus(0.8), '+0,8');
+  assert.strictEqual(B.formatarBonus(1), '1,0');
+  assert.strictEqual(B.formatarBonus(0.8), '0,8');
   assert.strictEqual(B.formatarBonus(0), '0 ponto');
   assert.strictEqual(B.formatarBonus(null), 'Sem resultado');
   assert.strictEqual(B.formatarPct(79.99), '79,99%');

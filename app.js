@@ -416,7 +416,7 @@
       for (let C = 3; C <= range.e.c; C++) {
         const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
         if (!cell || typeof cell.v !== 'number') continue;
-        cell.z = /Bonificação/.test(cab[C]) ? '+0.0;-0.0;"0 ponto"' : '0.0#%';
+        cell.z = /Bonificação/.test(cab[C]) ? '0.0' : '0.0#%';
       }
     }
     ws['!cols'] = cab.map((h, i) => ({ wch: i === 1 ? 38 : Math.max(12, Math.min(28, h.length + 2)) }));

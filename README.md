@@ -19,11 +19,11 @@ Abra `index.html` no navegador (ou publique a pasta no GitHub Pages).
 
 | Percentual de acertos | Bonificação (padrão) |
 |---|---:|
-| De 80% a 100% | +1,0 |
-| De 60% a menos de 80% | +0,8 |
-| De 40% a menos de 60% | +0,7 |
-| De 20% a menos de 40% | +0,5 |
-| Acima de 0% e abaixo de 20% | +0,3 |
+| De 80% a 100% | 1,0 |
+| De 60% a menos de 80% | 0,8 |
+| De 40% a menos de 60% | 0,7 |
+| De 20% a menos de 40% | 0,5 |
+| Acima de 0% e abaixo de 20% | 0,3 |
 | 0% | 0 ponto |
 | Em branco / não fez | Sem resultado |
 
