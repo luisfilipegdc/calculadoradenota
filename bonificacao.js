@@ -144,6 +144,7 @@
         if (!h || usadas.has(col) || !campo.re.test(h)) return;
         let pontos = 1;
         if (DICA_PERCENTUAL.test(h)) pontos += 2;
+        if (campo.id === 'GERAL' && /geral/.test(h)) pontos += 3; // "Geral" explícito vence "% de acertos"
         if (/acertos?$/.test(h) && !/%/.test(h)) pontos -= 1; // contagem de acertos, não percentual
         candidatas.push({ col, pontos });
       });

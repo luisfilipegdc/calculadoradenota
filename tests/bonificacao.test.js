@@ -109,3 +109,8 @@ test('compara 1ª e 2ª prova pela maior nota', () => {
   assert.strictEqual(ana2.areas.CH.pct, 30);
   assert.strictEqual(ana2.areas.GERAL.pct, 70);
 });
+
+test('coluna "Geral" vence "% de acertos" de cada simulado', () => {
+  const d = B.detectarColunas([['Matrícula', 'Nome', 'Turma', '% acertos 1º Simulado', '% acertos 2º Simulado', 'Geral (%)', 'Bonificação']]);
+  assert.strictEqual(d.mapa.GERAL, 5);
+});
